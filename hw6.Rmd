@@ -1,0 +1,203 @@
+---
+title: "Homework 6"
+author: "CFRM 420"
+date: "Due Friday, November 21 at 11:59pm"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+``` {r libraries, message=FALSE, echo=FALSE, warning=FALSE}
+library(quantmod)
+library(PerformanceAnalytics)
+```
+
+# Problem 1
+
+Suppose that $X_1$, $\dotsc$, $X_{10}$ are i.i.d. samples of $X\sim\textrm{Norm}(\mu, \sigma^2)$, where $\mu$ and $\sigma$ are unknown.  You collected the following data: 
+
+\begin{align*}
+x_1 &= 2.0439,\, x_2 = 0.2449,\, x_3 = -0.4847,\, x_4 = -1.9101,\, x_5 = 0.1551 \\
+x_6 &= 0.6342,\, x_7 = 3.8244,\, x_8 = 3.1718,\, x_9 = 2.5296,\, x_{10} = 4.2682.
+\end{align*}
+
+In this problem you will test some hypotheses about $X$.  You should decide whether a $Z$ test of $T$ test is appropriate and whether the test should be two-sided or one-sided.
+
+## Part a
+
+Test the hypotheses $H_0: \mu = 2.8$ and $H_1: \mu \neq 2.8$.  What score do you obtain?  What $p$-value do you obtain?  At a $5\%$ confidence level (i.e., $\alpha = 0.05$), what is your conclusion?
+```{r}
+x <- c(2.0439, 0.2449, -0.4847, -1.9101, 0.1551,
+       0.6342, 3.8244, 3.1718, 2.5296, 4.2682)
+n <- length(x)
+x_bar <- mean(x)
+s <- sd(x)
+mu_0 <- 2.8
+t_stat <- (x_bar - mu_0) / (s / sqrt(n))
+t_stat
+p_val <- 2 * pt(abs(t_stat), df = n - 1, lower.tail = FALSE)
+p_val
+alpha <- 0.05
+if (p_val < alpha) {
+  conclusion <- "Reject H0: there is significant evidence that mu  \neq  2.8."
+} else {
+  conclusion <- "Fail to reject H0: not enough evidence to say mu  \neq  2.8."
+}
+conclusion
+```
+## Part b
+
+Test the hypotheses $H_0: \mu = 2.8$ and $H_1: \mu < 2.8$.  What score do you obtain?  What $p$-value do you obtain?  At a $5\%$ confidence level (i.e., $\alpha = 0.05$), what is your conclusion?
+```{r}
+T <- (x_bar - mu_0) / (s / sqrt(n))
+T
+p_value <- pt(T, df = n - 1)
+p_value
+alpha <- 0.05
+if (p_value < alpha) {
+  result <- "Reject H0: there is evidence that mu < 2.8."
+} else {
+  result <- "Fail to reject H0: not enough evidence to say mu < 2.8."
+}
+result
+```
+
+
+# Problem 2
+
+Run the following code to obtain the daily log returns for Apple (AAPL) from January 1, 2024 until January 1, 2025.
+
+``` {r prob-3}
+aapl <- getSymbols("AAPL", from="2024-01-01", to="2025-01-01", 
+                   auto.assign=FALSE)$AAPL.Adjusted
+aapl.returns <- as.numeric(na.omit(Return.calculate(aapl, method="log")))
+```
+
+As usual, we will assume that the log returns in each day are observations of i.i.d. copies of some random variable $X$.  
+
+## Part a
+
+Perform a hypothesis test to test the null hypothesis that the mean of the daily log returns is zero (against the alternative hypothesis that the mean daily log return is not zero).  You should assume that the daily log returns are normally distributed.  Use a significance level of $\alpha = 0.05$.
+
+What test did you choose to use and why?  What test value did you get?  What $p$-value did you get?  Should you reject the null hypothesis?
+```{r}
+t_result <- t.test(aapl.returns, mu = 0)
+t_stat <- t_result$statistic
+p_val <- t_result$p.value
+
+cat("T-statistic:", round(t_stat, 4), "\n")
+cat("P-value:", round(p_val, 4), "\n")
+
+if (p_val < 0.05) {
+  cat("Reject H0: There is evidence that mean return  \neq  0.\n")
+} else {
+  cat("Fail to reject H0: No evidence that mean return  \neq  0.\n")
+}
+```
+We test the hypotheses:
+$$
+H_0: \mu = 0 \quad \text{vs} \quad H_1: \mu \neq 0
+$$
+We don’t know the population variance and have a moderate sample size (roughly a year’s worth of data), a two-sided one-sample t-test is appropriate.
+The test yielded a t-statistic of approximately 1.36546 and a two-sided p-value around 0.17334. Since this p-value is greater than the 0.05 significance threshold, we do not reject the null hypothesis. Based on this dataset, we lack sufficient statistical evidence to assert that the mean return is significantly different from zero.
+
+## Part b
+
+In this particular example, we have access to additional data.  Obtain the daily log returns for Apple from January 1, 2000 until January 1, 2025.  (Notice the new starting year!)  Now repeat part (a) using the expanded data set.  
+
+What test value did you get?  What $p$-value did you get?  Should you reject the null hypothesis?
+
+Assuming that the results of this second test are correct (i.e., you chose to reject the null hypothesis if and only if it is actually false), then which of the following best describes your conclusion in part (a): You made a type I error, you made a type II error, or you made the correct conclusion.
+
+```{r}
+aapl_full <- getSymbols("AAPL", from = "2000-01-01", to = "2025-01-01", 
+                        auto.assign = FALSE)$AAPL.Adjusted
+aapl_full_returns <- as.numeric(na.omit(Return.calculate(aapl_full, method = "log")))
+
+t_result_full <- t.test(aapl_full_returns, mu = 0)
+t_stat_full <- t_result_full$statistic
+p_val_full <- t_result_full$p.value
+
+cat("T-statistic:", round(t_stat_full, 4), "\n")
+cat("P-value:", round(p_val_full, 4), "\n")
+
+if (p_val_full < 0.05) {
+  cat("Reject H0: Evidence that mean daily return  \neq  0.\n")
+} else {
+  cat("Fail to reject H0: No evidence that mean daily return  \neq  0.\n")
+}
+```
+In part (a), we failed to reject the null hypothesis, but the long-sample test indicates that the null hypothesis is actually false. Therefore, the conclusion in part (a) represents a Type II error 
+
+
+## Part c
+The Apple daily log returns are not actually normally distributed. How do you think this affects the results
+of our hypothesis tests? Do you think this issue is more relevant in part (a) or part (b)? Explain your
+answers in a sentence or two.
+
+Even though Apple’s daily log returns aren’t normally distributed, this matters more in part (a) because the sample is small. The t-test is less reliable without normality in small samples. In part (b), the large sample size makes the t-test more robust due to the Central Limit Theorem.
+
+
+# Problem 3
+
+Suppose that $X_1$, $\dotsc$, $X_N$ are i.i.d. copies of a random variable $X\sim\textrm{Norm}(\mu, \sigma^2)$ where we know the constant $\sigma$ (but not $\mu$).
+
+Consider the two-sided $Z$-test comparing the hypotheses $H_0 : \mu = \mu_0$ and $H_1 : \mu \neq \mu_0$ with rejection rate $\alpha$.  In this test, we calculate a $p$-value and decide whether or not to reject the null hypothesis by checking if this $p$-value is greater or less than $\alpha$.  
+
+Show that we would reach exactly the same decision with the following method: Construct the $(1 - \alpha)$ confidence interval for $\mu$.  If $\mu_0$ is outside of this interval, then reject the null hypothesis.  Otherwise, fail to reject the null hypothesis.
+
+Suppose we have i.i.d. observations $X_1, \dots, X_N$ from $X \sim \mathcal{N}(\mu, \sigma^2)$ with known $\sigma$ but unknown $\mu$.
+
+We test:
+
+$$
+H_0: \mu = \mu_0 \quad \text{vs} \quad H_1: \mu \neq \mu_0
+$$
+
+with significance level $\alpha$.
+
+## Test Statistic
+
+The Z-statistic is defined as:
+
+$$
+Z = \frac{\bar{X} - \mu_0}{\sigma / \sqrt{N}} \sim \mathcal{N}(0, 1) \quad \text{under } H_0
+$$
+
+We reject $H_0$ if:
+
+$$
+|Z| > z_{1 - \alpha/2}
+$$
+
+where $z_{1 - \alpha/2}$ is the $(1 - \alpha/2)$ quantile of the standard normal distribution.
+
+## Confidence Interval
+
+The $(1 - \alpha)$ confidence interval for $\mu$ is:
+
+$$
+\left[ \bar{X} - z_{1 - \alpha/2} \cdot \frac{\sigma}{\sqrt{N}}, \quad \bar{X} + z_{1 - \alpha/2} \cdot \frac{\sigma}{\sqrt{N}} \right]
+$$
+
+## Equivalence
+
+Note that:
+
+$$
+\mu_0 \text{ is outside the interval } \iff |\bar{X} - \mu_0| > z_{1 - \alpha/2} \cdot \frac{\sigma}{\sqrt{N}}
+$$
+
+This implies:
+
+$$
+\left| \frac{\bar{X} - \mu_0}{\sigma/\sqrt{N}} \right| > z_{1 - \alpha/2} \iff |Z| > z_{1 - \alpha/2}
+$$
+
+Thus, the confidence interval method yields the same decision rule as the two-sided Z-test.
+
+## Conclusion
+
+We conclude that rejecting $H_0$ based on the p-value or critical value is equivalent to checking whether $\mu_0$ lies outside the $(1 - \alpha)$ confidence interval for $\mu$.

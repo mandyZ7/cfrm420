@@ -1,0 +1,242 @@
+---
+title: "Homework 2"
+author: "Mandy ZHang"
+date: "Due Friday, October 17 at 11:59pm"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+install.packages("extraDistr", repos = "https://cloud.r-project.org")
+library(extraDistr)
+```
+# Problem 1
+
+The waiting time between events is often exponentially distributed. For example, if we look at a large population of corporations, the amount of time until at least one of those corporations goes bankrupt is typically exponentially distributed. If X is an exponentially distributed random variable with a rate $\lambda$ (denoted by $X\sim\textrm{Exp}(\lambda)$), then its pdf is given by
+
+\begin{equation}
+f_{X}(x) = \left\{ \begin{array}{cc} \lambda e^{-\lambda x} & x \geq 0 \\ 0 & x < 0 \end{array} \right.
+\end{equation}
+
+(The parameter $\lambda > 0$ is known as a "rate".  It is a measure of the typical time it takes for a corporation to go bankrupt.  A larger value of $\lambda$ means that corporations go bankrupt more quickly.)
+
+\textbf{Note:} You have probably seen at least some of these results in a previous probability class, and it is certainly possible to look up the formulas.  The point of this problem is to derive the answers yourself, and so you will not get any credit if you don't show your work.
+
+## Part a
+
+Calculate $\mathbb{P}\left[X \geq 10\right]$.  (Your answer will be a function of $\lambda$.)  Give a decimal approximation for this probability when $\lambda = 0.5$.  
+```{r}
+lambda <- 0.5
+x <- 10
+p_ge_10 <- exp(-lambda * x)
+p_ge_10
+```
+
+## Part b
+
+Calculate the cdf of $X$.  (Your answer will depend on $\lambda$.)  
+```{r}
+cat("CDF F(x):\n")
+cat("  F(x) = 0            for x < 0\n")
+cat("  F(x) = 1 - exp(-lambda * x)  for x >= 0\n")
+```
+## Part c
+
+Calculate the quantile function of $X$.  (Your answer will depend on $\lambda$.)
+```{r}
+cat("Derivation of the Quantile Function Q(p) for X ~ Exp(lambda)\n\n")
+cat("1. Start with the CDF:\n")
+cat("   F(x) = 1 - exp(-lambda * x),   for x >= 0\n\n")
+cat("2. Let p = F(x):\n")
+cat("   p = 1 - exp(-lambda * x)\n\n")
+cat("3. Rearrange:\n")
+cat("   exp(-lambda * x) = 1 - p\n")
+cat("   -lambda * x = ln(1 - p)\n")
+cat("   x = -(1 / lambda) * ln(1 - p)\n\n")
+cat("4. Therefore, the quantile function is:\n")
+cat("   Q(p) = -(1 / lambda) * ln(1 - p),   for 0 < p < 1\n")
+```
+
+## Part d
+
+In this part, let $\lambda = 0.5$.  
+
+R has built-in functions for handling exponential distributions.  These are similar in format to the functions we discussed in class.  For example, the function `dexp` computes the density of an exponential distribution.  Plot the pdf of $X$ using the formula given in this problem, then make the same plot in a separate figure using the built-in R function.  Your plots should look identical.  
+
+Next, plot the cdf using both the formula you derived in part (b) and the built-in R function, and then plot the quantile function using both the formula you derived in part (c) and the built-in R function.  
+
+\textbf{Note:} Your answer for this problem should consist of six total plots, and each of the three pairs should look identical.
+```{r}
+lambda <- 0.5
+x_vals <- seq(0, 20, length.out = 300)
+p_vals <- seq(0.001, 0.999, length.out = 300)
+
+# PDF - manual
+plot(x_vals, lambda * exp(-lambda * x_vals), type="l",
+     main="PDF (manual)", xlab="x", ylab="density", lwd=2)
+
+# PDF - built-in
+plot(x_vals, dexp(x_vals, rate=lambda), type="l",
+     main="PDF (built-in)", xlab="x", ylab="density", lwd=2)
+
+# CDF - manual
+plot(x_vals, 1 - exp(-lambda * x_vals), type="l",
+     main="CDF (manual)", xlab="x", ylab="F(x)", lwd=2)
+
+# CDF - built-in
+plot(x_vals, pexp(x_vals, rate=lambda), type="l",
+     main="CDF (built-in)", xlab="x", ylab="F(x)", lwd=2)
+
+# Quantile - manual
+plot(p_vals, -log(1 - p_vals)/lambda, type="l",
+     main="Quantile (manual)", xlab="p", ylab="Q(p)", lwd=2)
+
+# Quantile - built-in
+plot(p_vals, qexp(p_vals, rate=lambda), type="l",
+     main="Quantile (built-in)", xlab="p", ylab="Q(p)", lwd=2)
+```
+# Problem 2
+
+Let $X\sim \textrm{Norm}(0.0025, 0.03^2)$ be a normally distributed random variable.  Furthermore, let $Y\sim \ell\textrm{st}(a, b, \nu)$ be a location-scale transformed Student's $t$ distributed random variable (that is, $Y = aT + b$ where $T\sim t(\nu)$) with the same expected value and variance as $X$, but with kurtosis $\textrm{Kurt}[Y] = 9$.  
+
+## Part a
+
+What are the expected value $\mathbb{E}[X]$ and variance $\textrm{Var}[X]$?  (This should not require any work.  It's just a sanity check that you understand the notation.)
+```{r}
+mean <- 0.0025      
+sd <- 0.03     
+
+expected_value <- mean
+var <- sd^2
+
+# Output
+cat("Expected value E[X]:", expected_value, "\n")
+cat("Variance Var[X]:", var, "\n")
+```
+
+## Part b
+
+What is $\mathbb{P}\left[-0.01 \leq X \leq 0.01\right]$?  What is $\mathbb{P}\left[X \leq -0.12\right]$?  What is $\mathbb{P}\left[X \geq 0.1\right]$?  (You can use R to approximate these values.)
+```{r}
+x <- seq(0, 10 ,length.out = 1000)
+p1 <- pnorm(0.01, mean, sd) - pnorm(-0.01, mean, sd)
+p2 <- pnorm(-0.12, mean, sd)
+p3 <- 1 - pnorm(0.1, mean, sd)
+cat("P[-0.01 <= X <= 0.01]:", round(p1, 5), "\n")
+cat("P[X <= -0.12]:", round(p2, 5), "\n")
+cat("P[X >= 0.1]:", round(p3, 5), "\n")
+```
+
+## Part c
+
+What are $a$, $b$ and $\nu$?
+```{r}
+mean_target <- 0.0025
+variance_target <- 0.03^2    
+kurtosis_target <- 9
+#based on my calculation of kurtosis= 3+6/(nu-4)
+nu <- 5
+#based on my calculation of var= a^2 * nu/(nu-2) 
+a <- sqrt(variance_target/(nu/(nu-2)))
+b <- mean_target
+cat("$\\nu$:", nu, "\n")
+cat("a:", round(a, 5), "\n")
+cat("b:", b, "\n")
+```
+
+## Part d
+
+What is $\mathbb{P}\left[-0.01 \leq Y \leq 0.01\right]$?  What is $\mathbb{P}\left[Y \leq -0.12\right]$?  What is $\mathbb{P}\left[Y \geq 0.1\right]$?  (You can use R to approximate these values.)
+```{r}
+a <- 0.02324
+b <- 0.0025
+nu <- 5
+p_lower <- plst(-0.01, mu = b, sigma = a, df = nu)
+p_upper <- plst( 0.01, mu = b, sigma = a, df = nu)
+p1 <- p_upper - p_lower
+cat("P[-0.01 <= Y <= 0.01]:", round(p1, 5), "\n")  
+p2<- plst(-0.12, mu = b, sigma = a, df = nu) 
+cat ("P[ Y <= -0.12]:",round(p2, 5), "\n")
+p3 <- 1 - plst(0.1, mu = b, sigma = a, df = nu) 
+cat("P[Y >= 0.1]:", round(p3, 5), "\n")
+```
+# Problem 3
+
+Consider the random vector $\mathbf{X} = (X, Y)$ with the following joint distribution:
+
+\begin{equation}
+f_{XY}(x, y) = \left\{ \begin{array}{cc} \frac{1}{Z}\left(xy^2 + 2xy\right) & 0 < x, y < 1 \\ 0 & \textrm{otherwise} \end{array} \right.
+\end{equation}
+
+where $Z$ is some constant.  
+
+## Part a
+
+Find the constant $Z$.  
+```{r}
+Z <- integrate(function(y){
+  sapply(y, function(yy){
+    integrate(function(x) x*yy^2 + 2*x*yy, 0, 1)$value
+  })
+}, 0, 1)$value
+Z
+```
+
+## Part b
+
+Find the probability $\mathbb{P}[X + Y < 0.5]$.  
+```{r}
+f <- function(x,y) (3/2)*(x*y^2 + 2*x*y)
+prob <- integrate(function(y){
+  sapply(y, function(yy){
+    integrate(function(x) f(x, yy), 0, 0.5 - yy)$value
+  })
+}, 0, 0.5)$value
+prob
+```
+
+## Part c
+
+Find the marginal densities $f_X(x)$ and $f_{Y}(y)$.  
+```{r}
+f_xy <- function(x, y) (3/2) * (x*y^2 + 2*x*y)
+fX <- function(x) ifelse(x>0 & x<1, 2*x, 0)
+fY <- function(y) ifelse(y>0 & y<1, (3/4)*(y^2 + 2*y), 0)
+cat("f_X(x) = 2x for 0 < x < 1; 0 otherwise\n")
+cat("f_Y(y) = (3/4)*(y^2 + 2y) for 0 < y < 1; 0 otherwise\n")
+```
+
+## Part d
+
+Find the expectations $\mathbb{E}[X]$ and $\mathbb{E}[Y]$.
+```{r}
+EX <- integrate(function(x) x*fX(x), 0, 1)$value  
+EY <- integrate(function(y) y*fY(y), 0, 1)$value 
+EX
+EY
+```
+
+## Part e
+
+Find the variances $\textrm{Var}[X]$ and $\textrm{Var}[Y]$.
+```{r}
+EX2 <- integrate(function(x) x^2*fX(x), 0, 1)$value  
+EY2 <- integrate(function(y) y^2*fY(y), 0, 1)$value 
+
+VarX <- EX2 - EX^2           
+VarY <- EY2 - EY^2          
+
+VarX; VarY
+```
+
+## Part f
+
+Are $X$ and $Y$ independent?
+```{r}
+fxy <- function(x,y) (3/2)*(x*y^2 + 2*x*y)
+all.equal(fxy(0.3,0.7), fX(0.3)*fY(0.7))
+cat("Yes, they are independent")
+```

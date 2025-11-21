@@ -1,0 +1,274 @@
+---
+title: "Homework 1"
+author: "CFRM 420"
+date: "Due Friday, October 10 at 11:59pm"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+You will need the `quantmod` package for this (and many future) assignment(s).  You can install this package with the command `install.packages("quantmod")` (or by using the packages tab in RStudio).  This might take a while, but you only need to do it once.  After installing the package, you will need to use the code 
+
+``` {r packages, message=FALSE, warning=FALSE}
+library(quantmod)
+```
+
+at the beginning of any R code that requires the package.  We will use `quantmod` often enough that you might just want to use this code at the beginning of every .R file.  
+
+# Problem 1
+
+Use the code 
+
+``` {r problem1-get-data}
+msft.data <- getSymbols("MSFT", auto.assign=FALSE, 
+    from="2024-01-03", to="2025-09-30")
+msft.prices <- msft.data$MSFT.Adjusted
+plot(msft.prices)
+```
+
+to load the daily Microsoft adjusted stock prices from January 3, 2024 until September 30, 2025.  You can look at this data with (among other methods) the command `View(msft.prices)`.
+
+## Part a
+
+Look at the data you loaded.  Does it include prices for January 3, 2024?  Does it include prices for September 30, 2025?  Does it include prices for January 1, 2025?  Does it include prices for September 28, 2025?  If any of these dates are missing, explain why in a sentence or two.  
+
+When I checked the Microsoft adjusted prices data, I noticed that it does not include every calendar date—only trading days. The series does contain January 3, 2024 and September 30, 2025, because those are weekdays when the U.S. stock market was open. However, January 1, 2025 is missing since New Year’s Day is a market holiday, and September 28, 2025 is also missing because it falls on a Sunday.
+
+## Part b
+
+Compute the arithmetic return and the log return between 2024-08-01 and 2025-09-02.  
+```{r}
+p.start <- msft.prices["2024-08-01"]
+p.end   <- msft.prices["2025-09-02"]
+p.start <- as.numeric(p.start)
+p.end   <- as.numeric(p.end)
+
+arith.return <- (p.end - p.start) / p.start
+log.return <- log(p.end / p.start)
+
+arith.return
+log.return
+```
+## Part c
+
+Compute the daily arithmetic returns for 2024-01-04 to 2025-09-29.  (That is, compute the return between every trading day in this range and the previous trading day.)  Plot these returns using the `plot()` function.  Take some time to make sure that the plot is clear and understandable (for instance, add axis labels and a title).
+```{r}
+msft.ret <- msft.prices / lag(msft.prices, 1) - 1
+msft.ret <- msft.ret["2024-01-04/2025-09-29"]
+msft.ret
+plot(msft.ret,
+     main = "MSFT Daily Arithmetic Returns",
+     xlab = "Date",
+     ylab = "Return")
+```
+
+## Part d
+
+Compute the daily log returns for 2024-01-04 to 2025-09-29.  (That is, compute the log return between every trading day in this range and the previous trading day.)  Plot these returns using the `plot()` function.
+```{r}
+msft.logret <- log(msft.prices / lag(msft.prices, 1))
+msft.logret <- msft.logret["2024-01-04/2025-09-29"]
+msft.logret
+plot(msft.logret,
+     main = "MSFT Daily Log Returns (2024-01-04 to 2025-09-29)",
+     xlab = "Date",
+     ylab = "Log Return")
+```
+
+# Problem 2
+
+Use code similar to that described in problem 1 to obtain adjusted daily stock prices for NVIDIA (NVDA) and Google (GOOG).  Suppose that you created a portfolio with these two stocks on 2024-01-03, investing 60\% of your starting capital in NVIDIA and 40\% in Google.  
+```{r}
+final_date <- Sys.Date()
+nvda.data <- getSymbols("NVDA", auto.assign = FALSE,
+                        from = "2024-01-03", to = final_date)
+goog.data <- getSymbols("GOOG", auto.assign = FALSE,
+                        from = "2024-01-03", to = final_date)
+
+nvda.prices <- nvda.data$NVDA.Adjusted
+goog.prices <- goog.data$GOOG.Adjusted
+plot(nvda.prices)
+plot(goog.prices)
+```
+
+## Part a
+
+If you implemented a buy-and-hold strategy, what would your arithmetic and log return be between 2024-01-03 and
+2025-09-30?
+```{r}
+w_nvda <- 0.6
+w_goog <- 0.4
+
+prices <- merge(nvda.prices, goog.prices, join="inner")
+colnames(prices) <- c("NVDA","GOOG")
+
+P0_nvda <- as.numeric(prices["2024-01-03","NVDA"])
+P0_goog <- as.numeric(prices["2024-01-03","GOOG"])
+PT_nvda <- as.numeric(prices["2025-09-30","NVDA"])
+PT_goog <- as.numeric(prices["2025-09-30","GOOG"])
+
+V0 <- 1000
+shares_nvda <- (w_nvda * V0) / P0_nvda
+shares_goog <- (w_goog * V0) / P0_goog
+VF <- shares_nvda * PT_nvda + shares_goog * PT_goog
+
+arith_return <- (VF / V0) - 1
+log_return   <- log(VF / V0)
+
+arith_return
+log_return
+```
+
+## Part b
+
+If you rebalanced your portfolio on 2025-01-03 so that the proportion invested in NVIDIA was still 60\%, what would your arithmetic and log return be between 2024-01-03 and 2025-09-30?
+```{r}
+PR_nvda <- as.numeric(prices["2025-01-03","NVDA"])
+PR_goog <- as.numeric(prices["2025-01-03","GOOG"])
+
+V0 <- 1000
+shares_nvda_0 <- (w_nvda * V0) / P0_nvda
+shares_goog_0 <- (w_goog * V0) / P0_goog
+
+V_rebal <- shares_nvda_0 * PR_nvda + shares_goog_0 * PR_goog
+shares_nvda_1 <- (w_nvda * V_rebal) / PR_nvda
+shares_goog_1 <- (w_goog * V_rebal) / PR_goog
+
+VF <- shares_nvda_1 * PT_nvda + shares_goog_1 * PT_goog
+
+arith_return_b <- (VF / V0) - 1
+log_return_b   <- log(VF / V0)
+
+arith_return_b
+log_return_b
+```
+
+## Part c
+
+If you rebalanced your portfolio on 2025-01-03 so that the proportion invested in NVIDIA became 10\%, what would your arithmetic and log return be between 2024-01-03 and 2025-09-30?
+```{r}
+w_nvda_start <- 0.6
+w_goog_start <- 0.4
+
+w_nvda_new <- 0.1
+w_goog_new <- 0.9
+
+V0 <- 1000
+shares_nvda_0 <- (w_nvda_start * V0) / P0_nvda
+shares_goog_0 <- (w_goog_start * V0) / P0_goog
+V_rebal <- shares_nvda_0 * PR_nvda + shares_goog_0 * PR_goog
+
+shares_nvda_1 <- (w_nvda_new * V_rebal) / PR_nvda
+shares_goog_1 <- (w_goog_new * V_rebal) / PR_goog
+VF <- shares_nvda_1 * PT_nvda + shares_goog_1 * PT_goog
+
+arith_return_b <- (VF / V0) - 1
+log_return_b   <- log(VF / V0)
+
+arith_return_b
+log_return_b
+```
+
+# Problem 3
+
+Use the code 
+
+``` {r problem3-get-data}
+msft.data <- getSymbols("MSFT", auto.assign=FALSE, 
+    from="2025-05-01", to="2025-09-01")
+msft.prices.close <- msft.data$MSFT.Close
+```
+
+to load the daily Microsoft adjusted stock prices from May 2025 through August 2025.  
+
+Microsoft paid two dividends of \$0.83 in this time period: One on August 21, 2025 and the other on May 15, 2025.  There have not been any dividend payments since then.  In this problem you will calculate the adjusted prices based on these dividend payments and confirm that they match those given in the data set.  **Note:** You can and should check your work using the adjusted prices you downloaded, but the point of this problem is to do the adjustments yourself.  You should explain your work and show any relevant calculations.
+
+## Part a
+
+Calculate the adjusted closing price on August 21.
+```{r}
+msft.prices.adj   <- msft.data$MSFT.Adjusted
+div <- 0.83
+date.div <- "2025-08-21"
+p.close <- as.numeric(msft.prices.close[date.div])
+p.manual <- p.close
+factor <- 1
+
+data.frame(
+  Date = date.div,
+  Close = p.close,
+  Manual.Adj = p.manual,
+  Adj = as.numeric(msft.prices[date.div]))
+```
+
+## Part b
+
+Calculate the adjusted closing price on August 20.
+```{r}
+p.close <- as.numeric(msft.prices.close["2025-08-20"])
+factor1 <- (p.close - div) / p.close
+p.manual <- p.close * factor1
+
+data.frame(Date = "2025-08-20",
+           Close = p.close,
+           Manual.Adj = p.manual,
+           Adj = as.numeric(msft.prices["2025-08-20"]))
+```
+
+## Part c
+
+Calculate the adjusted closing price on July 1.
+```{r}
+p.close <- as.numeric(msft.prices.close["2025-07-01"])
+p.manual <- p.close * factor1
+
+data.frame(Date = "2025-07-01",
+           Close = p.close,
+           Manual.Adj = p.manual,
+           Adj = as.numeric(msft.prices.adj["2025-07-01"]))
+```
+
+## Part d
+
+Calculate the adjusted closing price on May 15.
+```{r}
+p.close <- as.numeric(msft.prices.close["2025-05-15"])
+p.adj   <- p.close * factor1
+
+data.frame(
+  Date = "2025-05-15",
+  Close = round(p.close, 2),
+  Manual.Adj = round(p.adj, 2),
+  Adj = round(as.numeric(msft.prices.adj["2025-05-15"]), 2)
+)
+```
+
+## Part e
+
+Calculate the adjusted closing price on May 14.
+```{r}
+p.close <- as.numeric(msft.prices.close["2025-05-14"])
+factor2 <- (p.close-div)/p.close
+p.manual <- p.close * factor2 * factor1
+
+data.frame(
+  Date = "2025-05-14",
+  Close = round(p.close, 2),
+  Manual.Adj = round(p.manual, 2),
+  Adj = round(as.numeric(msft.prices.adj["2025-05-14"]), 2)
+)
+```
+
+## Part f
+
+Calculate the adjusted closing price on May 1.
+```{r}
+p.close <- as.numeric(msft.prices.close["2025-05-01"])
+p.manual <- p.close * factor1 * factor2
+data.frame(Date = "2025-05-01",
+           Close = p.close,
+           Manual.Adj = p.manual,
+           Adj = as.numeric(msft.prices.adj["2025-05-01"]))
+```

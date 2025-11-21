@@ -1,0 +1,471 @@
+---
+title: "Homework 5"
+author: "CFRM 420"
+date: "Due Friday, November 14 at 11:59pm"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+``` {r libraries, message=FALSE, echo=FALSE, warning=FALSE}
+library(quantmod)
+library(PerformanceAnalytics)
+```
+
+# Problem 1
+
+Let $U_1$, $\dotsc$, $U_N$ be i.i.d. samples of the uniformly distributed random variable $U\sim\textrm{Uniform}(0, \theta)$.  The pdf of this random variable is 
+
+\begin{equation*}
+f_U(u) = \left\{ \begin{array}{cc} 1/\theta & 0 \leq x \leq \theta \\ 0 & \textrm{otherwise} \end{array} \right.
+\end{equation*}
+
+It is easy to check that $\mathbb{E}[U] = \theta / 2$, which means that $\theta = 2\mathbb{E}[U]$.  The plug-it-in principle therefore suggests the following estimator for $\theta$:
+
+\begin{equation*}
+\hat{\theta}_N = \frac{2}{N}\sum_{i = 1}^{N}U_i.
+\end{equation*}
+
+## Part a
+
+Calculate the bias of $\hat{\theta}_N$.
+We start with the estimator  
+\[
+\hat{\theta}_N \;=\; \frac{2}{N}\sum_{i=1}^{N} U_i \;=\; 2\bar U,
+\]
+where \(\bar U\) is the sample mean.
+
+Because each \(U_i \sim \text{Uniform}(0,\theta)\),
+\[
+\mathbb{E}[U_i] = \frac{\theta}{2}
+\quad\Rightarrow\quad
+\mathbb{E}[\bar U] = \frac{\theta}{2}.
+\]
+
+Then  
+\[
+\mathbb{E}[\hat{\theta}_N]
+= \mathbb{E}[2\bar U]
+= 2\,\mathbb{E}[\bar U]
+= 2\cdot\frac{\theta}{2}
+= \theta.
+\]
+
+Thus the bias is  
+\[
+\text{Bias}(\hat{\theta}_N)
+= \mathbb{E}[\hat{\theta}_N] - \theta
+= \theta - \theta
+= 0.
+\]
+
+Therefore, \(\hat{\theta}_N\) is an **unbiased estimator** of \(\theta\).
+
+## Part b
+
+Calculate the standard error of $\hat{\theta}_N$.
+To find the standard error of \(\hat{\theta}_N\), recall that
+\[
+\hat{\theta}_N = \frac{2}{N}\sum_{i=1}^{N} U_i = 2\bar U,
+\]
+where \(\bar U\) is the sample mean.
+
+For a \(\text{Uniform}(0,\theta)\) random variable,
+\[
+\operatorname{Var}(U_i) = \frac{\theta^2}{12}.
+\]
+
+Since the \(U_i\) are independent,
+\[
+\operatorname{Var}(\bar U)
+= \frac{\operatorname{Var}(U_i)}{N}
+= \frac{\theta^2}{12N}.
+\]
+
+Therefore,
+\[
+\operatorname{Var}(\hat{\theta}_N)
+= \operatorname{Var}(2\bar U)
+= 4 \cdot \operatorname{Var}(\bar U)
+= 4 \cdot \frac{\theta^2}{12N}
+= \frac{\theta^2}{3N}.
+\]
+
+The standard error is the square root of the variance:
+\[
+\operatorname{SE}(\hat{\theta}_N)
+= \sqrt{\operatorname{Var}(\hat{\theta}_N)}
+= \frac{\theta}{\sqrt{3N}}.
+\]
+
+## Part c
+
+Calculate the mean-squared-error and root-mean-squared error of $\hat{\theta}_N$ and show that this estimator is consistent.  
+
+We already know that \(\hat{\theta}_N\) is unbiased, i.e.,
+\[
+\mathbb{E}[\hat{\theta}_N] = \theta.
+\]
+
+The mean-squared error (MSE) of an estimator is
+\[
+\operatorname{MSE}(\hat{\theta}_N)
+= \mathbb{E}\big[(\hat{\theta}_N - \theta)^2\big]
+= \operatorname{Var}(\hat{\theta}_N) + \big(\text{Bias}(\hat{\theta}_N)\big)^2.
+\]
+
+From part (b), we have
+\[
+\operatorname{Var}(\hat{\theta}_N) = \frac{\theta^2}{3N},
+\]
+and from part (a) the bias is zero. Therefore,
+\[
+\operatorname{MSE}(\hat{\theta}_N)
+= \frac{\theta^2}{3N} + 0^2
+= \frac{\theta^2}{3N}.
+\]
+
+The root-mean-squared error (RMSE) is
+\[
+\operatorname{RMSE}(\hat{\theta}_N)
+= \sqrt{\operatorname{MSE}(\hat{\theta}_N)}
+= \sqrt{\frac{\theta^2}{3N}}
+= \frac{\theta}{\sqrt{3N}}.
+\]
+
+As \(N \to \infty\),
+\[
+\operatorname{MSE}(\hat{\theta}_N) = \frac{\theta^2}{3N} \longrightarrow 0
+\quad\text{and}\quad
+\operatorname{RMSE}(\hat{\theta}_N) = \frac{\theta}{\sqrt{3N}} \longrightarrow 0.
+\]
+
+Since the MSE (equivalently, RMSE) goes to zero as \(N\) increases, \(\hat{\theta}_N\) is a \emph{consistent} estimator of \(\theta\).
+
+## Part d
+
+Suppose that we obtain 4 samples of $U$ and get the following data:
+
+\begin{equation*}
+u_1 = 1, \: u_2 = 1, \: u_3 = 2, \: u_4 = 9.
+\end{equation*}
+
+What is the resulting point estimate of $\theta$?  What is wrong with this answer?
+
+For \(N = 4\), our estimator is
+\[
+\hat{\theta}_N
+= \frac{2}{N} \sum_{i=1}^N u_i
+= \frac{2}{4}(u_1 + u_2 + u_3 + u_4).
+\]
+
+Plugging in the data
+\[
+u_1 = 1,\quad u_2 = 1,\quad u_3 = 2,\quad u_4 = 9,
+\]
+we have
+\[
+\sum_{i=1}^4 u_i = 1 + 1 + 2 + 9 = 13,
+\]
+so
+\[
+\hat{\theta}_4
+= \frac{2}{4} \cdot 13
+= \frac{26}{4}
+= 6.5.
+\]
+
+Thus the point estimate of \(\theta\) is \(\hat{\theta}_4 = 6.5\).
+
+However, this answer cannot be correct for the model \(U \sim \text{Uniform}(0,\theta)\).  
+By definition, a Uniform\((0,\theta)\) random variable can never take values larger than \(\theta\).  
+In our sample, we observed \(u_4 = 9\), which means any valid \(\theta\) must satisfy
+\[
+\theta \ge \max\{u_1,u_2,u_3,u_4\} = 9.
+\]
+Our estimator \(\hat{\theta}_4 = 6.5 < 9\) violates this support constraint, so it produces an impossible value given the observed data. This shows that although \(\hat{\theta}_N\) is unbiased and consistent in theory, it can be unrealistic for small samples because it ignores the requirement \(\theta \ge \max U_i\).
+
+
+# Problem 2
+
+Let $X_1$, $\dotsc$, $X_N$ be i.i.d. samples of $X\sim\textrm{Norm}(\mu, \sigma^2)$ with $\mu = 1$ and $\sigma^2 = 4$.  Let 
+
+\begin{equation*}
+\hat{\sigma}_N^2 = \frac{1}{N - 1}\sum_{i = 1}^{N}\left(X_i - \hat{\mu}_N\right)^2
+\end{equation*}
+
+denote the usual unbiased sample variance estimator.  In this problem, you will use Monte Carlo simulation to investigate the distribution of this estimator.  
+
+## Part a
+
+Let $N = 10$ and simulate $X_1$, $\dotsc$, $X_N$ with the `rnorm` function.  Calculate the sample variance $\hat{\sigma}_N^2$.  Repeat this process $10,000$ times (that is, simulate $10,000$ data sets, each with 10 data points, and calculate the sample variance of each of these data sets).  Plot a histogram (normalized so that the area under the curve is 1) and a kernel density estimate of your $10,000$ sample variances.  In addition, compute the standard deviation of these $10,000$ sample variances.  That is, calculate $\hat{\textrm{se}}\left[\hat{\sigma}_N^2\right]$.
+
+```{r}
+set.seed(123)  
+
+N <- 10
+mu <- 1
+sigma <- 2     
+num_sim <- 10000
+
+
+compute_sample_var <- function(N, mu, sigma) {
+  x <- rnorm(N, mean = mu, sd = sigma)
+  return(var(x))   
+}
+
+sample_vars <- replicate(num_sim, compute_sample_var(N, mu, sigma))
+
+se_hat <- sd(sample_vars)
+se_hat
+
+hist(sample_vars,
+     breaks = 40,
+     freq = FALSE,   
+     col = "lightgray",
+     main = "Distribution of Sample Variance (N = 10)",
+     xlab = "Sample Variance")
+
+lines(density(sample_vars), lwd = 2, col = "blue")
+```
+## Part b
+
+Repeat part (a) with $N = 20$.
+```{r}
+set.seed(123)
+
+N <- 20
+mu <- 1
+sigma <- 2
+num_sim <- 10000
+
+compute_sample_var <- function(N, mu, sigma) {
+  x <- rnorm(N, mean = mu, sd = sigma)
+  return(var(x))
+}
+
+sample_vars_20 <- replicate(num_sim, compute_sample_var(N, mu, sigma))
+
+se_hat_20 <- sd(sample_vars_20)
+se_hat_20
+
+hist(sample_vars_20,
+     breaks = 40,
+     freq = FALSE,
+     col = "lightgray",
+     main = "Distribution of Sample Variance (N = 20)",
+     xlab = "Sample Variance")
+
+lines(density(sample_vars_20), lwd = 2, col = "blue")
+```
+
+## Part c
+
+Repeat part (a) with $N = 100$.
+
+```{r}
+set.seed(123)
+
+N <- 100
+mu <- 1
+sigma <- 2
+num_sim <- 10000
+
+compute_sample_var <- function(N, mu, sigma) {
+  x <- rnorm(N, mean = mu, sd = sigma)
+  return(var(x))
+}
+
+sample_vars_100 <- replicate(num_sim, compute_sample_var(N, mu, sigma))
+
+se_hat_100 <- sd(sample_vars_100)
+se_hat_100
+
+hist(sample_vars_100,
+     breaks = 40,
+     freq = FALSE,
+     col = "lightgray",
+     main = "Distribution of Sample Variance (N = 100)",
+     xlab = "Sample Variance")
+
+lines(density(sample_vars_100), lwd = 2, col = "blue")
+```
+
+## Part d
+
+Repeat part (a) with $N = 1,000$.
+
+```{r}
+set.seed(123)
+
+N <- 1000
+mu <- 1
+sigma <- 2
+num_sim <- 10000
+
+compute_sample_var <- function(N, mu, sigma) {
+  x <- rnorm(N, mean = mu, sd = sigma)
+  return(var(x))
+}
+
+sample_vars_1000 <- replicate(num_sim, compute_sample_var(N, mu, sigma))
+
+se_hat_1000 <- sd(sample_vars_1000)
+se_hat_1000
+
+hist(sample_vars_1000,
+     breaks = 40,
+     freq = FALSE,
+     col = "lightgray",
+     main = "Distribution of Sample Variance (N = 1000)",
+     xlab = "Sample Variance")
+
+lines(density(sample_vars_1000), lwd = 2, col = "blue")
+```
+
+## Part e
+
+Describe how the distribution of $\hat{\sigma}_N^2$ changes as you vary $N$.  Does $\hat{\sigma}_N^2$ appear to be normally distributed?  Does the distribution of $\hat{\sigma}_N^2$ appear to be symmetrical?  How does the standard error appear to change as $N$ increases?  Does $\hat{\sigma}_N^2$ appear to be asymptotically normal?  
+
+As \(N\) increases, the distribution of \(\hat{\sigma}_N^{2}\) changes in several noticeable ways.  
+For small samples such as \(N = 10\), the distribution is wide and clearly right-skewed, with many simulated values far above the true variance \(\sigma^{2} = 4\).  
+When \(N = 20\), the distribution is still skewed but already more concentrated around 4.
+
+For larger \(N\), the shape becomes increasingly symmetric.  
+At \(N = 100\), the histogram looks closer to a bell shape, and by \(N = 1000\) the distribution is tightly centered around 4 with very little skewness.  
+This matches the fact that  
+\[
+\frac{(N - 1)\hat{\sigma}_N^{2}}{\sigma^{2}} \sim \chi^{2}_{N-1},
+\]
+and chi-square distributions become more symmetric and closer to normal as the degrees of freedom increase.
+
+The standard error also decreases as \(N\) increases.  
+From the simulations, it was approximately  
+1.89 for \(N = 10\),  
+1.30 for \(N = 20\),  
+0.56 for \(N = 100\), and  
+0.18 for \(N = 1000\).  
+This shows that \(\hat{\sigma}_N^{2}\) becomes more stable with larger sample sizes.
+
+Overall, \(\hat{\sigma}_N^{2}\) does not look normal for small \(N\), but becomes increasingly symmetric and approximately normal as \(N\) grows.  
+This behavior is consistent with the fact that \(\hat{\sigma}_N^{2}\) is asymptotically normal.
+
+# Problem 3
+
+Suppose that $X_1$, $\dotsc$, $X_N$ are i.i.d. samples of $X\sim\textrm{Exponential}(\theta)$, where $\theta > 0$ is a rate parameter.  The pdf of this distribution is 
+
+\begin{equation*}
+f_X(x;\;\theta) = \left\{ \begin{array}{cc} \theta e^{-\theta x} & x > 0 \\ 0 & \textrm{otherwise} \end{array} \right.
+\end{equation*}
+
+In this problem you will use maximum likelihood estimation to approximate $\theta$.  
+
+## Part a
+
+What is the likelihood function $\mathcal{L}(\theta;\; \mathbf{x})$?
+For an Exponential\((\theta)\) distribution, the pdf is
+
+$$
+f_X(x;\theta) = \theta e^{-\theta x} \quad \text{for } x>0.
+$$
+
+Because \(X_1, \dots, X_N\) are independent, the likelihood function is
+
+$$
+L(\theta; x_1,\dots,x_N)
+= \prod_{i=1}^N \theta e^{-\theta x_i}
+= \theta^N \exp\!\left(-\theta \sum_{i=1}^N x_i\right).
+$$
+
+
+## Part b
+
+What is the log-likelihood function $\ell(\theta;\; \mathbf{x})$?
+
+Taking the natural log gives the log-likelihood:
+
+$$
+\ell(\theta)
+= N \log(\theta) - \theta \sum_{i=1}^N x_i.
+$$
+
+## Part c
+
+Calculate the maximum likelihood estimator of $\theta$ by finding $\partial\ell/\partial\theta$ and setting it equal to zero.  
+Differentiate the log-likelihood:
+
+$$
+\frac{\partial \ell}{\partial \theta}
+= \frac{N}{\theta} - \sum_{i=1}^N x_i.
+$$
+
+Set equal to zero:
+
+$$
+\frac{N}{\theta} = \sum_{i=1}^N x_i.
+$$
+
+Solve for the MLE:
+
+$$
+\hat{\theta}N = \frac{N}{\sum{i=1}^N x_i}
+= \frac{1}{\bar{x}}.
+$$
+
+
+## Part d
+
+Calculate the estimated standard error $\hat{\textrm{se}}\left[\hat{\theta}_N\right]$.
+
+The Fisher information for one observation is
+
+$$
+I_1(\theta) = \frac{1}{\theta^2},
+$$
+
+so for N observations:
+
+$$
+I_N(\theta) = \frac{N}{\theta^2}.
+$$
+
+Thus the asymptotic variance of the MLE is
+
+$$
+\text{Var}(\hat{\theta}_N) \approx \frac{\theta^2}{N}.
+$$
+
+Replacing \(\theta\) with \(\hat{\theta}_N\) gives the estimated standard error:
+
+$$
+\widehat{\text{se}}(\hat{\theta}_N)
+= \frac{\hat{\theta}_N}{\sqrt{N}}.
+$$
+
+
+## Part e
+
+Assuming that $\hat{\theta}_N\sim\textrm{Norm}(\hat{\theta}_N,\, \hat{\textrm{se}}\left[\hat{\theta}_N\right]^2)$ (which is approximately true for large $N$), find a 95\% confidence interval for $\hat{\theta}_N$.
+
+A 95% confidence interval (using normal approximation) is
+
+$$
+\hat{\theta}_N \pm 1.96 \cdot \widehat{\text{se}}(\hat{\theta}_N).
+$$
+
+Substituting the formula from Part (d):
+
+$$
+\hat{\theta}_N \pm 1.96 \cdot \frac{\hat{\theta}_N}{\sqrt{N}}.
+$$
+
+So the interval is
+
+$$
+\left(
+\hat{\theta}_N - \frac{1.96,\hat{\theta}_N}{\sqrt{N}},;
+\hat{\theta}_N + \frac{1.96,\hat{\theta}_N}{\sqrt{N}}
+\right).
+$$
